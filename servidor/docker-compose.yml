@@ -1,0 +1,73 @@
+# Servidor del monitor de vibraciones: broker MQTT, base de series de tiempo y tableros.
+#   docker compose up -d
+#   Grafana:  http://localhost:3000  (entra sin usuario; admin / admin para editar)
+#
+# El servicio nodos-virtuales simula 3 motores para ver el tablero sin hardware.
+# Cuando conectes un ESP32 real puedes apagarlo:  docker compose stop nodos-virtuales
+
+name: monitor-vibraciones
+
+x-token: &token ${INFLUX_TOKEN:-token-local-cambiar}
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-cambiar-esta-clave}
+      DOCKER_INFLUXDB_INIT_ORG: planta
+      DOCKER_INFLUXDB_INIT_BUCKET: vibraciones
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: *token
+    volumes:
+      - influxdb:/var/lib/influxdb2
+    restart: unless-stopped
+
+  telegraf:
+    image: telegraf:1.32
+    depends_on: [mosquitto, influxdb]
+    environment:
+      INFLUX_TOKEN: *token
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    depends_on: [influxdb]
+    ports:
+      - "3000:3000"
+    environment:
+      INFLUX_TOKEN: *token
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/vibraciones.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    restart: unless-stopped
+
+  nodos-virtuales:
+    build: ../modelo
+    depends_on: [mosquitto]
+    environment:
+      MQTT_HOST: mosquitto
+      INTERVALO_S: "5"
+      MINUTOS_FALLA: "3"
+    restart: unless-stopped
+
+volumes:
+  influxdb:
+  grafana:

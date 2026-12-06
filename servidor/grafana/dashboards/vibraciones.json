@@ -1,0 +1,558 @@
+{
+  "uid": "vibraciones-motores",
+  "title": "Monitor de vibraciones",
+  "tags": [
+    "vibraciones",
+    "mantenimiento predictivo"
+  ],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Estado actual de cada motor",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "description": "Última medición de cada nodo en los últimos 15 minutos. Estado según el modelo; zona según ISO 10816.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and (r._field == \"estado\" or r._field == \"zona_iso\"))\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\", \"motor\"])\n  |> group(columns: [\"motor\"])\n  |> pivot(rowKey: [\"motor\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and (r._field == \"vel_rms\" or r._field == \"confianza\"))\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\", \"motor\"])\n  |> group(columns: [\"motor\"])\n  |> pivot(rowKey: [\"motor\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "estado"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "sano": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "Sano"
+                      },
+                      "desbalanceo": {
+                        "color": "orange",
+                        "index": 1,
+                        "text": "Desbalanceo"
+                      },
+                      "desalineacion": {
+                        "color": "orange",
+                        "index": 2,
+                        "text": "Desalineacion"
+                      },
+                      "rodamiento": {
+                        "color": "red",
+                        "index": 3,
+                        "text": "Rodamiento"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Estado (modelo)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "confianza"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Confianza"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vel_rms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocitymms"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "displayName",
+                "value": "Velocidad RMS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "zona_iso"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Zona ISO 10816"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "A": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "B": {
+                        "color": "green",
+                        "index": 1
+                      },
+                      "C": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "D": {
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "motor"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Motor"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "motor": 0,
+              "estado": 1,
+              "confianza": 2,
+              "vel_rms": 3,
+              "zona_iso": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Velocidad RMS (ISO 10816)",
+      "description": "Bandas de fondo: zonas A/B (verde), C (amarillo) y D (rojo) para máquinas de clase I.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and r._field == \"vel_rms\")\n  |> keep(columns: [\"_time\", \"_value\", \"motor\"])\n  |> group(columns: [\"motor\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitymms",
+          "displayName": "${__field.labels.motor}",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#e5f4e4",
+                "value": 0.71
+              },
+              {
+                "color": "#f9eeda",
+                "value": 1.8
+              },
+              {
+                "color": "#fbebeb",
+                "value": 4.5
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Probabilidad de falla según el modelo",
+      "description": "1 − probabilidad de estado sano.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and r._field == \"p_sano\")\n  |> map(fn: (r) => ({r with _value: 1.0 - r._value}))\n  |> keep(columns: [\"_time\", \"_value\", \"motor\"])\n  |> group(columns: [\"motor\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "displayName": "${__field.labels.motor}",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Curtosis (impactos de rodamiento)",
+      "description": "Una señal sin impactos ronda 1,5-3. Por encima de 4 hay golpes periódicos.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and r._field == \"curtosis\")\n  |> keep(columns: [\"_time\", \"_value\", \"motor\"])\n  |> group(columns: [\"motor\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "displayName": "${__field.labels.motor}",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#fbebeb",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Aceleración en banda alta (>800 Hz)",
+      "description": "Energía de alta frecuencia: sube con fallas de rodamiento antes que la velocidad RMS.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and r._field == \"banda_alta\")\n  |> keep(columns: [\"_time\", \"_value\", \"motor\"])\n  |> group(columns: [\"motor\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "accG",
+          "displayName": "${__field.labels.motor}",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Relación 2X / 1X (desalineación)",
+      "description": "Por encima de 0,75 sugiere desalineación.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-vibraciones"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-vibraciones"
+          },
+          "query": "from(bucket: \"vibraciones\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vibracion\" and r._field == \"r21\")\n  |> keep(columns: [\"_time\", \"_value\", \"motor\"])\n  |> group(columns: [\"motor\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "displayName": "${__field.labels.motor}",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#f9eeda",
+                "value": 0.75
+              }
+            ]
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

@@ -1,0 +1,26 @@
+# Secretos y configuración local (nunca se suben)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# PlatformIO
+.pio/
+firmware/include/config.h
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
+
+# Datos y entorno del modelo
+modelo/datos/*.csv
+modelo/.venv/

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  modelo:
+    name: Modelo (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modelo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -v
+
+  nativo:
+    name: Firmware igual a Python (prueba nativa)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar la librería DSP y el clasificador para el PC
+        run: g++ -std=c++11 -O2 -Wall -Wextra -Werror -Ilib/dsp -Ilib/clasificador lib/dsp/dsp.cpp lib/clasificador/clasificador.cpp test/prueba_nativa.cpp -o prueba
+      - name: Comparar con los vectores calculados en Python
+        run: ./prueba
+
+  firmware:
+    name: Compilar firmware ESP32
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Config de ejemplo para compilar
+        run: cp include/config.example.h include/config.h
+      - run: pip install platformio
+      - run: pio run

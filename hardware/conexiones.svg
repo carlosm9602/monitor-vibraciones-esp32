@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Consolas, monospace" font-size="13">
+  <rect width="640" height="300" fill="#f6f3ec"/>
+  <!-- ESP32 -->
+  <rect x="40" y="40" width="200" height="220" rx="8" fill="#1d2420"/>
+  <text x="140" y="70" fill="#f2efe6" text-anchor="middle" font-size="15">ESP32 DevKit</text>
+  <g fill="#e3b464" text-anchor="end">
+    <text x="228" y="108">3V3</text><text x="228" y="138">GND</text><text x="228" y="168">GPIO 5</text>
+    <text x="228" y="198">GPIO 19</text><text x="228" y="228">GPIO 23</text><text x="228" y="258">GPIO 18</text>
+  </g>
+  <!-- ADXL345 -->
+  <rect x="420" y="70" width="170" height="200" rx="8" fill="#1f6f50"/>
+  <text x="505" y="100" fill="#fff" text-anchor="middle" font-size="15">ADXL345</text>
+  <g fill="#e2efe8">
+    <text x="432" y="108">VCC</text><text x="432" y="138">GND</text><text x="432" y="168">CS</text>
+    <text x="432" y="198">SDO</text><text x="432" y="228">SDA</text><text x="432" y="258">SCL</text>
+  </g>
+  <!-- cables -->
+  <g stroke-width="3" fill="none">
+    <path d="M240 104 H420" stroke="#a8412e"/>
+    <path d="M240 134 H420" stroke="#1d2420"/>
+    <path d="M240 164 H420" stroke="#b9822a"/>
+    <path d="M240 194 H420" stroke="#3d6f99"/>
+    <path d="M240 224 H420" stroke="#6fbf98"/>
+    <path d="M240 254 H420" stroke="#8a5cc2"/>
+  </g>
+  <g fill="#5f665f" text-anchor="middle" font-size="11">
+    <text x="330" y="98">3,3 V</text><text x="330" y="158">CS</text><text x="330" y="188">MISO</text>
+    <text x="330" y="218">MOSI</text><text x="330" y="248">SCK</text>
+  </g>
+  <text x="320" y="24" text-anchor="middle" fill="#1d2420" font-size="14">SPI a 5 MHz, modo 3</text>
+</svg>

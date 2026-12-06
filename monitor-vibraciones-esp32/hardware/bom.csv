@@ -1,0 +1,9 @@
+cantidad,referencia,componente,descripcion,notas
+1,U1,ESP32 DevKit V1 (ESP32-WROOM-32),Microcontrolador con WiFi,Cualquier placa ESP32 de 30 o 38 pines sirve
+1,U2,Módulo ADXL345 (GY-291),Acelerómetro de 3 ejes ±16 g hasta 3200 Hz por SPI,Pedir la versión con regulador de 3.3 V
+1,J1,Conector JST-XH de 6 pines,Cable entre el sensor y la placa,Permite dejar el sensor pegado al motor
+1,M1,Imán de neodimio de 20 mm o base roscada M6,Montaje del sensor en la carcasa,El imán es práctico para medir; la base roscada es más repetible
+1,C1,Condensador 10 µF,Desacople de la alimentación del sensor,
+1,C2,Condensador 100 nF,Desacople de alta frecuencia,
+1,PS1,Fuente 5 V 1 A USB,Alimentación,O batería LiPo con SUENO_PROFUNDO = 1
+1,CAJ,Caja plástica IP54,Protección en planta,
